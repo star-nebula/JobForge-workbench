@@ -1,0 +1,23 @@
+{
+  "name": "演示用户",
+  "target_position": "AI 应用开发工程师",
+  "city": "广州、深圳",
+  "expected_salary": "20-30K",
+  "phone": "13800138000",
+  "email": "demo.user@example.com",
+  "education": "本科 · 计算机科学与技术",
+  "skills": [
+    "Python",
+    "FastAPI",
+    "TypeScript",
+    "Vue3",
+    "LLM",
+    "RAG",
+    "SQL",
+    "Docker"
+  ],
+  "summary": "5 年 Web 与 AI 应用开发经验，做过知识库问答与 Agent 工作流落地，习惯用数据验证效果。",
+  "experience": "2021-2026 在某电商科技公司负责前端与 AI 应用开发：主导知识库问答从 0 到 1 上线，客服首次解决率提升 30%；重构订单页渲染链路，首屏加载时间降低 45%；搭建接口监控，线上问题平均定位时长从 2 小时压缩到 20 分钟；带过 3 人小组完成 12 万用户的灰度迁移。",
+  "resume_text": "# 基本信息\n演示用户 / 13800138000 / demo.user@example.com\n\n# 教育经历\n本科 · 计算机科学与技术\n\n# 专业技能\nPython、FastAPI、TypeScript、Vue3、LLM、RAG、SQL、Docker\n\n# 工作经历\n负责知识库问答与 Agent 工作流落地，主导性能优化与稳定性建设。\n\n# 项目经历\n1. 企业知识库问答：文档解析 + 向量召回 + 重排，回答准确率提升 30%；\n2. 订单页性能治理：首屏加载时间降低 45%。",
+  "projects": []
+}

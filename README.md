@@ -20,6 +20,58 @@ A local job-hunting workbench: resume → keywords → job scraping (BOSS Zhipin
 - **Message center**: read-only sync of BOSS Zhipin conversations (CDP response interception)
 - **Floating progress window**: stays on top during scraping with pause / resume / stop buttons. The window never steals focus and lets mouse clicks pass through, so it **will not interrupt an ongoing keyboard-and-mouse scraping session**; drag the ⠿ handle to move it
 
+## Quick Demo
+
+Three commands. The first one installs dependencies (that step needs network);
+everything after it runs with no API key, no network and no scraping. The demo
+seeds 10 sample jobs (covering all 6 pipeline statuses) plus one profile, starts
+the server and walks the HTTP API end to end.
+
+```
+setup.bat                                   :: venv + pip install -r requirements.txt
+demo.cmd                                    :: seed if empty, start server, print DEMO READY
+venv\Scripts\python.exe scripts\demo_walkthrough.py
+```
+
+`demo.cmd` prints `DEMO READY http://127.0.0.1:8080` once the server answers,
+then keeps running — open that URL for the 6-view UI, and run the walkthrough in
+a second window. Expected walkthrough output, verbatim:
+
+```
+1/5 health/live ok version=1.1.0
+2/5 PUT /api/profile ok name=演示用户 skills=8
+3/5 profile/score score=100 level=优秀
+4/5 jobs=10 statuses=applied,discovered,interviewing,offered,rejected,reviewing
+5/5 greeting source=template chars=126
+DEMO OK jobs=10 score=100 greeting=模板
+```
+
+Seeding is idempotent: a non-empty `data/jobs.db` is left alone, so a second
+`demo.cmd` never overwrites your real jobs. The walkthrough is therefore meant
+for a fresh checkout: on a DB that already holds your own jobs (and an API key)
+the row-count and `source=template` assertions fail by design — which is also
+how you can tell the demo really reads the database instead of echoing a
+constant. `scripts\demo_walkthrough.py --offline` sends every request through a
+dead proxy (`http://127.0.0.1:9`) to prove nothing goes out; it exits 0 with the
+same output. A port already in use prints `DEMO PORT BUSY ...` and exits 1
+instead of killing the other process — start a second one with `demo.cmd --port
+8090` and point the walkthrough at it with
+`--base-url http://127.0.0.1:8090`.
+
+**No network, no key.** The demo never calls `/api/polish`,
+`/api/match-analysis`, `/api/analyze-batch`, `/api/llm/test` or `/api/pipeline`:
+those need an API key and would hit the internet. `/api/greeting` is the one AI
+surface that degrades locally — without a key it returns
+`source=template`, a string built from your profile and the job title. The full
+list, with what each endpoint does with and without a key, is in
+[`docs/offline-demo.md`](docs/offline-demo.md).
+
+**With a key**, the same UI additionally gets LLM match analysis (a score per
+job in the detail modal, plus one-click batch analysis), resume polishing with
+diff-before-adopt, and greetings written by the model (`source=llm`). Add the
+key under 设置 → AI 模型; it is stored in the local SQLite only. Everything in
+the offline walkthrough keeps working unchanged.
+
 ## Project Layout
 
 ```
@@ -33,10 +85,13 @@ JobForge-workbench/
 │     └─ hud.py  messages.py  grab_cookies.py
 ├─ web/job-workbench.html        # Frontend single page (6 views)
 ├─ data/                         # Runtime data (not committed): jobs.db, cookies.json, messages.json, gate/throttle files, chrome-profile/
+├─ demo/seed/                    # Committed demo dataset (10 jobs + 1 profile, no LLM config) loaded by demo.cmd
 ├─ tests/                        # pytest regression suite (`pip install -r requirements-dev.txt` first, then `venv\Scripts\python.exe -m pytest tests/`; test counts are not documented here — run them to see)
 ├─ scripts/verify.py  verify.cmd # One-command verification: dependency preflight + pytest + a real-process HTTP smoke test (see "Verification" below); not imported by product code
+├─ scripts/demo_walkthrough.py   # Quick Demo: 5 HTTP steps, stdlib urllib only, exits 1 on any failed assertion
+├─ scripts/demo_seed.py  demo_serve.py  # Seed loader + demo entry point behind demo.cmd
 ├─ docs/                         # architecture.md (information-architecture maps, written in Chinese) + screenshots/
-├─ run.bat  setup.bat  requirements.txt  README.md
+├─ run.bat  demo.cmd  setup.bat  requirements.txt  README.md
 ```
 
 All data file paths come from `paths.py`; no module derives them from its own `__file__` — moving the code never drags the data along.
