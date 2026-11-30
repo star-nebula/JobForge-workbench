@@ -8,7 +8,9 @@ import os
 
 SRC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # <项目根>/src
 PROJECT_ROOT = os.path.dirname(SRC_DIR)                                 # 项目根
-DATA_DIR = os.path.join(PROJECT_ROOT, "data")
+# 运行期数据目录，默认 <项目根>/data。设 JOBFORGE_DATA_DIR 可整体切走：
+# 离线演示（demo.cmd）用它指向独立的 data-demo/，绝不碰真实库。
+DATA_DIR = os.path.abspath(os.environ.get("JOBFORGE_DATA_DIR") or os.path.join(PROJECT_ROOT, "data"))
 WEB_DIR = os.path.join(PROJECT_ROOT, "web")
 
 

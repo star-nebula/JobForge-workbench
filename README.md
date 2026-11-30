@@ -46,16 +46,16 @@ a second window. Expected walkthrough output, verbatim:
 DEMO OK jobs=10 score=100 greeting=模板
 ```
 
-Seeding is idempotent: a non-empty `data/jobs.db` is left alone, so a second
-`demo.cmd` never overwrites your real jobs. The walkthrough is therefore meant
-for a fresh checkout: on a DB that already holds your own jobs (and an API key)
-the row-count and `source=template` assertions fail by design — which is also
-how you can tell the demo really reads the database instead of echoing a
-constant. `scripts\demo_walkthrough.py --offline` sends every request through a
-dead proxy (`http://127.0.0.1:9`) to prove nothing goes out; it exits 0 with the
-same output. A port already in use prints `DEMO PORT BUSY ...` and exits 1
-instead of killing the other process — start a second one with `demo.cmd --port
-8090` and point the walkthrough at it with
+Seeding runs in an **isolated data directory**: `demo.cmd` sets
+`JOBFORGE_DATA_DIR` to `data-demo/` (gitignored), so the demo never reads or
+writes your real `data/jobs.db`. That makes the demo reproducible on any machine,
+even one where you already have your own jobs and an API key — the row-count and
+`source=template` assertions always hold. Delete `data-demo/` to reset the demo
+to a fresh seeded state. `scripts\demo_walkthrough.py --offline` sends every
+request through a dead proxy (`http://127.0.0.1:9`) to prove nothing goes out; it
+exits 0 with the same output. A port already in use prints `DEMO PORT BUSY ...`
+and exits 1 instead of killing the other process — start a second one with
+`demo.cmd --port 8090` and point the walkthrough at it with
 `--base-url http://127.0.0.1:8090`.
 
 **No network, no key.** The demo never calls `/api/polish`,
@@ -71,6 +71,49 @@ job in the detail modal, plus one-click batch analysis), resume polishing with
 diff-before-adopt, and greetings written by the model (`source=llm`). Add the
 key under 设置 → AI 模型; it is stored in the local SQLite only. Everything in
 the offline walkthrough keeps working unchanged.
+
+## Quick Start: 本机一键演示 / 容器
+
+### 1) Windows 本机（一条命令）
+
+```powershell
+setup.bat        :: 首次：建 venv + 装依赖（需联网）
+demo.cmd         :: 之后每次：独立 data-demo/ 灌 10 条种子 → 起服务 → 打印 DEMO READY
+```
+
+浏览器打开 `http://127.0.0.1:8080` 即为 6 视图 UI（数据看板 / 个人资料 / 岗位市场 / 投递流水线 / 面试日程 / 消息中心）。
+
+![数据看板](demo/media/01-dashboard.png)
+![岗位市场](demo/media/02-job-market.png)
+![投递流水线](demo/media/03-pipeline.png)
+![个人资料](demo/media/04-profile.png)
+
+完整巡览录屏（2 分 48 秒）：[`demo/media/JobForge-demo.mp4`](demo/media/JobForge-demo.mp4)
+
+### 2) 容器（本地起得来 + 健康检查通过）
+
+```powershell
+docker compose up --build           # 镜像内跑 API，数据落命名卷，不碰本机 data/
+curl.exe http://127.0.0.1:8080/health/ready
+docker compose down
+```
+
+> 国内拉不到 `docker.io` 时给构建换镜像站基底：
+> `docker build --build-arg BASE_IMAGE=docker.1ms.run/library/python:3.11-slim -t jobforge-demo .`
+
+容器是 **API/控制面演示**：它不驱动 Windows Chrome，也不跑原生键鼠抓取通道（该通道仅 Windows 本机可用）。
+
+### 3) 公网发布（≤10 行，**未自动执行**）
+
+```text
+1. 服务器装 docker + docker compose 插件
+2. 拉本仓，cp .env.example .env（API 演示无需 key；需要鉴权再设 JOBFORGE_API_KEY）
+3. docker compose up -d --build
+4. 前面挂 Caddy 反代 127.0.0.1:8080，域名自动 HTTPS：
+5.   example.com { reverse_proxy 127.0.0.1:8080 }
+6. caddy reload；curl https://example.com/health/ready 应为 200
+7. 只读演示即可对外；真要接 BOSS 抓取必须回到 Windows 本机，公网容器做不到
+```
 
 ## Project Layout
 

@@ -11,6 +11,8 @@ venv/
 
 # 运行时数据（含个人求职数据，不入库）
 data/
+# 离线演示的独立数据目录（demo.cmd 生成，不入库）
+data-demo/
 
 # 工具与临时目录
 _server.log
@@ -19,3 +21,11 @@ _smoke_server.log
 
 # 本机装配：CLAUDE.md 是指向 E:\knowledge\GlobalAGENTS.md 的软链，绝不入库
 CLAUDE.md
+
+# 本机技能挂载入口（junction，指向 E:\Agent\skills，不入库）
+/.claude/skills/
+
+
+# 本机 Claude Code 配置（本地生效，不入库）
+/.claude/settings.json
+

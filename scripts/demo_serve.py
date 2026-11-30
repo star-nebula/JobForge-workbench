@@ -51,6 +51,12 @@ def _port_from_args(argv):
 
 def main(argv):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    # 演示必须跑在独立数据目录：否则 demo_seed 会写进真实 data/jobs.db，
+    # walkthrough 的「行数等于种子行数」断言必然失败，真实数据也有被污染的风险。
+    demo_data_dir = os.path.abspath(os.environ.get("JOBFORGE_DATA_DIR")
+                                    or str(ROOT / "data-demo"))
+    os.environ["JOBFORGE_DATA_DIR"] = demo_data_dir
+    print("DEMO DATA %s" % demo_data_dir, flush=True)
     seeded, count = _load_seeder().seed()
     print("DEMO SEED %s jobs=%d" % ("written" if seeded else "kept", count), flush=True)
 
