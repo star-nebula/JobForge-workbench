@@ -5,6 +5,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        # 拉不到 docker.io 时：JOBFORGE_BASE_IMAGE=docker.1ms.run/library/python:3.11-slim docker compose up --build
+        BASE_IMAGE: ${JOBFORGE_BASE_IMAGE:-python:3.11-slim@sha256:db20d8506e2f15b6db39b40b6015ca46bae855dec6dd326d462cfe79ae972893}
     environment:
       JOBFORGE_ENV: container
       JOBFORGE_HOST: 0.0.0.0
