@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>JobForge 求职工作台 · 演示</title>
+<style>
+  :root{--bg:#0b0f19;--panel:#121826;--line:rgba(255,255,255,.12);--text:#e5e7eb;--dim:#9aa4b2;--acc:#38bdf8;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;line-height:1.7;}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px;}
+  header{padding:72px 0 36px;border-bottom:1px solid var(--line);}
+  .badge{display:inline-block;font-size:13px;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:3px 12px;margin-bottom:18px;}
+  h1{font-size:40px;margin:0 0 14px;line-height:1.25;}
+  .lead{color:var(--dim);font-size:18px;max-width:820px;margin:0;}
+  section{padding:52px 0;border-bottom:1px solid var(--line);}
+  h2{font-size:26px;margin:0 0 18px;}
+  p{color:var(--dim);}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;}
+  figure{margin:0;}
+  figure img{width:100%;border-radius:12px;border:1px solid var(--line);display:block;}
+  figcaption{color:var(--dim);font-size:13px;margin-top:8px;}
+  video{width:100%;border-radius:12px;border:1px solid var(--line);display:block;}
+  pre{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;color:var(--text);}
+  table{width:100%;border-collapse:collapse;font-size:15px;}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);}
+  th{color:var(--text);font-weight:600;}
+  td{color:var(--dim);}
+  a{color:var(--acc);}
+  footer{padding:40px 0 72px;color:var(--dim);font-size:14px;}
+  .arch{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="badge">求职 · 本地优先 · 离线可演示</div>
+  <h1>JobForge 求职工作台</h1>
+  <p class="lead">一句话定位：把「简历画像 → 关键词 → 岗位发现 → 匹配评分 → 状态看板」串成一条可离线跑通的闭环，
+  全流程 mock/种子数据即可演示，不依赖任何在线服务。</p>
+</header>
+
+<section class="wrap">
+  <h2>架构</h2>
+  <svg class="arch" viewBox="0 0 1000 260" role="img" aria-label="JobForge 架构图">
+    <defs>
+      <style>
+        .box{fill:#1b2436;stroke:#2f3c55;stroke-width:1.5;rx:10;}
+        .t{fill:#e5e7eb;font-family:"Microsoft YaHei",sans-serif;font-size:15px;text-anchor:middle;}
+        .s{fill:#9aa4b2;font-family:"Microsoft YaHei",sans-serif;font-size:12px;text-anchor:middle;}
+        .a{stroke:#38bdf8;stroke-width:2;fill:none;marker-end:url(#m);}
+      </style>
+      <marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6" fill="#38bdf8"/>
+      </marker>
+    </defs>
+    <rect class="box" x="20" y="90" width="170" height="76" rx="10"/>
+    <text class="t" x="105" y="122">数据源 / 种子</text>
+    <text class="s" x="105" y="144">离线 mock 岗位</text>
+
+    <rect class="box" x="240" y="90" width="170" height="76" rx="10"/>
+    <text class="t" x="325" y="122">检索 &amp; 去重</text>
+    <text class="s" x="325" y="144">关键词 + 规则</text>
+
+    <rect class="box" x="460" y="90" width="170" height="76" rx="10"/>
+    <text class="t" x="545" y="122">匹配评分</text>
+    <text class="s" x="545" y="144">简历画像 vs 岗位</text>
+
+    <rect class="box" x="680" y="90" width="140" height="76" rx="10"/>
+    <text class="t" x="750" y="122">SQLite</text>
+    <text class="s" x="750" y="144">状态与评分</text>
+
+    <rect class="box" x="860" y="90" width="120" height="76" rx="10"/>
+    <text class="t" x="920" y="122">FastAPI</text>
+    <text class="s" x="920" y="144">本地服务</text>
+
+    <rect class="box" x="360" y="196" width="280" height="50" rx="10"/>
+    <text class="t" x="500" y="226">状态看板 UI（原生前端）</text>
+
+    <line class="a" x1="190" y1="128" x2="236" y2="128"/>
+    <line class="a" x1="410" y1="128" x2="456" y2="128"/>
+    <line class="a" x1="630" y1="128" x2="676" y2="128"/>
+    <line class="a" x1="820" y1="128" x2="856" y2="128"/>
+    <line class="a" x1="920" y1="166" x2="640" y2="200"/>
+  </svg>
+</section>
+
+<section class="wrap">
+  <h2>界面截图</h2>
+  <div class="grid">
+    <figure><img src="media/01-dashboard.png" alt="状态看板"/><figcaption>① 状态看板：已发现/评估中/已投递/面试中/不合适/已 Offer</figcaption></figure>
+    <figure><img src="media/02-job-market.png" alt="岗位列表"/><figcaption>② 岗位列表与匹配分</figcaption></figure>
+    <figure><img src="media/03-pipeline.png" alt="处理管线"/><figcaption>③ 抓取→去重→评分管线</figcaption></figure>
+    <figure><img src="media/04-profile.png" alt="简历画像"/><figcaption>④ 简历画像与关键词</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>录屏（约 2 分 48 秒）</h2>
+  <video controls preload="metadata" poster="media/01-dashboard.png">
+    <source src="media/JobForge-demo.mp4" type="video/mp4"/>
+    你的浏览器不支持 video 标签，可直接下载 <a href="media/JobForge-demo.mp4">media/JobForge-demo.mp4</a>。
+  </video>
+</section>
+
+<section class="wrap">
+  <h2>技术栈</h2>
+  <table>
+    <tr><th>层</th><th>选型</th><th>说明</th></tr>
+    <tr><td>语言</td><td>Python 3.11</td><td>服务与脚本统一</td></tr>
+    <tr><td>服务</td><td>FastAPI</td><td>本地 HTTP API + 静态页</td></tr>
+    <tr><td>存储</td><td>SQLite</td><td>零部署、单文件、可迁移</td></tr>
+    <tr><td>前端</td><td>原生 HTML/JS</td><td>无构建链、无外部 CDN</td></tr>
+    <tr><td>测试</td><td>pytest + 演示脚本</td><td>离线 walkthrough 5/5</td></tr>
+    <tr><td>交付</td><td>Dockerfile / compose</td><td>可选容器化</td></tr>
+  </table>
+</section>
+
+<section class="wrap">
+  <h2>本机怎么跑</h2>
+  <pre>python -m venv venv
+venv\Scripts\pip install -r requirements.txt
+demo.cmd</pre>
+  <p>打开 <code>http://127.0.0.1:8080</code> 即可；演示使用独立数据目录 <code>data-demo/</code>，不会污染真实数据。</p>
+</section>
+
+<footer class="wrap">
+  <p>仓库：<a href="https://github.com/star-nebula/JobForge-workbench">github.com/star-nebula/JobForge-workbench</a></p>
+  <p>页面只含演示用 mock 数据与截图。</p>
+</footer>
+</body>
+</html>
