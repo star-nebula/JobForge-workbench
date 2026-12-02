@@ -31,6 +31,38 @@ verify.cmd -v         :: 展开输出
 
 退出码 0 = 全绿；失败项会点名检查名与原始报错。
 
+## 实现约定
+
+改代码前先读本节；违反任一条必须在 PR/任务单里写明理由并等 owner 拍板，不许自行破例。
+
+**技术栈与版本**
+- Python 3.10+（容器基底 `python:3.11-slim`），Windows 10/11 本机；Web 用 FastAPI + uvicorn，DB 是 stdlib `sqlite3`（WAL）。
+- 运行时依赖只写在 `requirements.txt`（`>=` 下限）；容器固定版本在 `requirements-api.txt`（`==` 钉死）。开发依赖 `requirements-dev.txt`，以 `-r requirements.txt` 起头。
+- **新增第三方依赖必须先报 owner 批**，并同步更新 `requirements*.txt` 与 `scripts/verify.py` 的 `REQUIRED_MODULES` 预检（若属启动必需）。能用标准库就不引包。
+
+**目录与命名**
+- 代码只在 `src/jobforge/`（包内），脚本类子进程放 `src/jobforge/tools/`，以 `python -m jobforge.tools.*` 启动。
+- **数据文件路径一律从 `paths.py` 取**（`PROJECT_ROOT` / `DATA_DIR` / `WEB_DIR` / `paths.data(...)`），任何模块不得用 `__file__` 自己往上推算路径。`server.py:58` 的 `sys.path.insert` 是唯一的例外（启动引导）。
+- 模块/函数 `snake_case`，类 `PascalCase`，常量 `UPPER_SNAKE`。公开函数写 docstring（中文，说明「做什么 + 为什么这样」）；模块头用 docstring 交代该文件职责。
+- 状态枚举只有一个真源：`src/jobforge/db.py` 的 `VALID_STATUSES`，前端 `web/job-workbench.html` 的 `STATUS_META` 必须同步，由 `tests/test_frontend_status_contract.py` 钉住。
+
+**错误处理与日志**
+- 路由错误用 `HTTPException(status_code=..., detail=中文说明)`；4xx/404 语义明确，不吞异常。降级型接口（如无 Key 的 AI 端点）返回 `{"ok": false, "error": "..."}` 结构化体，不抛裸异常给前端。
+- 日志走 `logging.getLogger("jobforge.*")`，由 `observability.py` 统一配置（支持 json / 文本两种格式）。**禁止记录请求体、API Key、Cookie、密码等敏感内容**。
+- 外部调用（子进程、CDP、LLM）必须有超时；子进程输出统一 `encoding="utf-8", errors="replace"`（Windows 默认 gbk 会让中文日志中途炸掉）。
+
+**测试写法**
+- pytest；`tests/conftest.py` 的 `isolated_db` / `isolated_gate` 是 autouse fixture，每个测试独享 tmp 库与 tmp 闸门文件——**任何测试不得读写真实 `data/jobs.db` 或 `data/fetch_gate.json`**。
+- 新增行为要有对应用例；修 bug 优先补一条能复现的回归用例。测试通过 `tests/conftest.py` 的 `sys.path.insert` 直接 `import jobforge`，不依赖先设 `PYTHONPATH`。
+- 验证入口唯一：`verify.cmd`（→ `scripts/verify.py`）。`pytest tests/` 多数直接调路由函数并 mock DB，锁逻辑分支但不覆盖真实 HTTP；真实 HTTP 只由 `scripts/verify_checks/http_smoke.py` 覆盖一条写路径/子系统。别把 pytest 绿当成 HTTP 也绿。
+
+**禁用手法**
+- 不跳过/删除/放宽测试来让 `verify.cmd` 变绿（`pytest.skip`、`-k` 排除、改断言）；不许 `--no-test` 之类绕过 gate。
+- 不擅自改 gate 阈值、不改 `scripts/verify.py` 的判据来迁就改动。
+- `.bat` / `.cmd` 必须 CRLF（`.gitattributes` 已声明 `*.bat text eol=crlf` / `*.cmd text eol=crlf`），别用编辑器改成 LF。
+- 不提交 `data/`、`data-demo/`、`cookies.json`、`_server.log`、`_smoke_server.log`、`venv/`、`.env*`。
+- 不在仓根或 `E:\Projects` 根放散落脚本；一次性探针写 `%TEMP%`，用完即删。
+
 ## 目录
 
 | 路径 | 说明 |
