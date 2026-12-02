@@ -55,6 +55,7 @@ verify.cmd -v         :: 展开输出
 - pytest；`tests/conftest.py` 的 `isolated_db` / `isolated_gate` 是 autouse fixture，每个测试独享 tmp 库与 tmp 闸门文件——**任何测试不得读写真实 `data/jobs.db` 或 `data/fetch_gate.json`**。
 - 新增行为要有对应用例；修 bug 优先补一条能复现的回归用例。测试通过 `tests/conftest.py` 的 `sys.path.insert` 直接 `import jobforge`，不依赖先设 `PYTHONPATH`。
 - 验证入口唯一：`verify.cmd`（→ `scripts/verify.py`）。`pytest tests/` 多数直接调路由函数并 mock DB，锁逻辑分支但不覆盖真实 HTTP；真实 HTTP 只由 `scripts/verify_checks/http_smoke.py` 覆盖一条写路径/子系统。别把 pytest 绿当成 HTTP 也绿。
+- **验收前工作树必须干净**：交给验收官跑 L2 真机验收前，先自查 `git status --porcelain` 为空；不为空就提交或 `git stash` 后再验。工作树不干净的验收无效——未提交改动会让验收的到底是哪个版本变得不可判定。
 
 **禁用手法**
 - 不跳过/删除/放宽测试来让 `verify.cmd` 变绿（`pytest.skip`、`-k` 排除、改断言）；不许 `--no-test` 之类绕过 gate。
@@ -91,11 +92,12 @@ verify.cmd -v         :: 展开输出
 
 `web/job-workbench.html` 的 `STATUS_META` 与 `src/jobforge/db.py:24` 的 `VALID_STATUSES` 必须同时改；`tests/test_frontend_status_contract.py` 会钉住两边一致（历史上出过 6 个状态只渲染 4 列的问题）。
 
-## 当前状态（2026-11-26）
+## 当前状态（截至 2026-12-02）
 
-- 本地 HEAD `06a4a16`（`feat(demo): one-command offline demo with seeded dataset and HTTP walkthrough`），父 `8fb77a6`；**未推送**，`origin/main` 仍 `8fb77a6`。
-- 验证：`verify` 4 项全绿 / 约 25s / EXIT=0；隔离树实测 `DEMO OK jobs=10 score=100 greeting=模板`。
-- 已知未做（重启前先确认是否还成立）：JD 失败台账（`jd_attempts` / `last_jd_error`）；「缺 JD」按期望城市内/异地拆两支队列；原生通道偶发 `about:blank`，未复现未修。
+- 本地 HEAD `80f2648`（`docs(agents): 补「实现约定」一节`），父 `6ee8a6b`；**已推送到 `origin/main`**（远端同为 `80f2648`）。
+- 验证：`verify.cmd` 4 项全绿 / 223 passed / 约 29s / EXIT=0（依赖预检 + pytest + 真进程 HTTP 冒烟）。
+- L2 真机验收（2026-12-02）通过：`demo.cmd --port 8094` 出 DEMO READY、`/health/ready` 200、`/api/jobs` 10 岗、看板累计 10 / 已投 1 / 面试 1、`/api/nope` 404、polish 无 Key 返 `{"ok":false,...}` 而非报错、坏 JSON 422。
+- 此前记录的已知未做（2026-11-26 记录，2026-12-02 未逐条复核）：JD 失败台账（`jd_attempts` / `last_jd_error`，当前 `src/` 中未检索到实现）；「缺 JD」按期望城市内/异地拆两支队列；原生通道偶发 `about:blank`（代码已能检测并抛 `NativeError`，根因未复现）。
 
 ## 边界
 
