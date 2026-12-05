@@ -29,6 +29,10 @@
   a{color:var(--acc);}
   footer{padding:40px 0 72px;color:var(--dim);font-size:14px;}
   .arch{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);}
+  .feat{margin:0 0 36px;}
+  .feat h3{font-size:20px;margin:0 0 8px;color:var(--text);}
+  .feat p{margin:0 0 12px;font-size:15px;}
+  .feat video{max-width:100%;}
 </style>
 </head>
 <body>
@@ -85,21 +89,49 @@
 </section>
 
 <section class="wrap">
-  <h2>界面截图</h2>
-  <div class="grid">
-    <figure><img src="media/01-dashboard.png" alt="状态看板"/><figcaption>① 状态看板：已发现/评估中/已投递/面试中/不合适/已 Offer</figcaption></figure>
-    <figure><img src="media/02-job-market.png" alt="岗位列表"/><figcaption>② 岗位列表与匹配分</figcaption></figure>
-    <figure><img src="media/03-pipeline.png" alt="处理管线"/><figcaption>③ 抓取→去重→评分管线</figcaption></figure>
-    <figure><img src="media/04-profile.png" alt="简历画像"/><figcaption>④ 简历画像与关键词</figcaption></figure>
-  </div>
-</section>
+  <h2>功能演示（逐条录屏，1440×696）</h2>
 
-<section class="wrap">
-  <h2>录屏（约 2 分 48 秒）</h2>
-  <video controls preload="metadata" poster="media/01-dashboard.png">
-    <source src="media/JobForge-demo.mp4" type="video/mp4"/>
-    你的浏览器不支持 video 标签，可直接下载 <a href="media/JobForge-demo.mp4">media/JobForge-demo.mp4</a>。
-  </video>
+  <div class="feat">
+    <h3>功能 1：健康检查与服务就绪</h3>
+    <p>终端实跑：liveness、readiness 与数据接口依次返回 ok / ready，服务可判定就绪。</p>
+    <video controls preload="metadata"><source src="media/01-health-ready.mp4" type="video/mp4"/>
+      你的浏览器不支持 video 标签，可直接下载 <a href="media/01-health-ready.mp4">media/01-health-ready.mp4</a>。</video>
+  </div>
+
+  <div class="feat">
+    <h3>功能 2：数据看板</h3>
+    <p>10 个岗位的状态分布、近 14 天热度曲线、最近动作与 AI 分 Top 5。</p>
+    <video controls preload="metadata" poster="media/01-dashboard.png"><source src="media/02-dashboard.mp4" type="video/mp4"/>
+      你的浏览器不支持 video 标签，可直接下载 <a href="media/02-dashboard.mp4">media/02-dashboard.mp4</a>。</video>
+  </div>
+
+  <div class="feat">
+    <h3>功能 3：岗位市场与投递流水线</h3>
+    <p>按城市与匹配分排序的岗位卡、JD 详情弹窗，以及流水线里拖动卡片改状态。</p>
+    <video controls preload="metadata" poster="media/02-job-market.png"><source src="media/03-job-market-pipeline.mp4" type="video/mp4"/>
+      你的浏览器不支持 video 标签，可直接下载 <a href="media/03-job-market-pipeline.mp4">media/03-job-market-pipeline.mp4</a>。</video>
+  </div>
+
+  <div class="feat">
+    <h3>功能 4：个人资料与本地规则评分</h3>
+    <p>资料完整度 100 分的本地规则评分、逐条建议与简历预览。</p>
+    <video controls preload="metadata" poster="media/04-profile.png"><source src="media/04-profile-score.mp4" type="video/mp4"/>
+      你的浏览器不支持 video 标签，可直接下载 <a href="media/04-profile-score.mp4">media/04-profile-score.mp4</a>。</video>
+  </div>
+
+  <div class="feat">
+    <h3>功能 5：智能抓岗（机制讲解）</h3>
+    <p>三级漏斗每级在做什么。真机抓岗能力已在代码中实现（<code>src/jobforge/</code> 下的抓取与匹配链路），此处只演示机制。</p>
+    <video controls preload="metadata" poster="media/03-pipeline.png"><source src="media/05-smart-scrape-explainer.mp4" type="video/mp4"/>
+      你的浏览器不支持 video 标签，可直接下载 <a href="media/05-smart-scrape-explainer.mp4">media/05-smart-scrape-explainer.mp4</a>。</video>
+  </div>
+
+  <div class="feat">
+    <h3>功能 6：无 Key 问候语降级</h3>
+    <p>未配置 API Key 时后端返回 <code>source=template</code>，终端与页面都明确标出降级，不静默降级。</p>
+    <video controls preload="metadata"><source src="media/06-greeting-degrade.mp4" type="video/mp4"/>
+      你的浏览器不支持 video 标签，可直接下载 <a href="media/06-greeting-degrade.mp4">media/06-greeting-degrade.mp4</a>。</video>
+  </div>
 </section>
 
 <section class="wrap">
